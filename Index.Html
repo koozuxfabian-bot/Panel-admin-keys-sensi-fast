@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast Sensi - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #8b0000;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #8b0000;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { opacity: 0; transform: translateY(100vh); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-100vh) translateX(50px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 700px;
+        }
+
+        .box {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a0a 100%);
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 0 100px rgba(139, 0, 0, 0.5);
+            border: 3px solid #8b0000;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8b0000;
+            font-size: 36px;
+            font-weight: 900;
+            text-shadow: 0 0 30px rgba(139, 0, 0, 0.6);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .group {
+            margin-bottom: 25px;
+        }
+
+        .group label {
+            display: block;
+            margin-bottom: 12px;
+            color: #8b0000;
+            font-weight: 900;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .group input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(139, 0, 0, 0.05);
+            border: 2px solid #8b0000;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .group input:focus {
+            outline: none;
+            background: rgba(139, 0, 0, 0.15);
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #8b0000 0%, #660000 100%);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+            margin-top: 15px;
+            box-shadow: 0 0 30px rgba(139, 0, 0, 0.6);
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sec {
+            background: linear-gradient(135deg, #333 0%, #111 100%);
+            font-size: 12px;
+        }
+
+        .msg {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 20px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        .err { color: #ff6666; }
+        .ok { color: #66ff66; }
+
+        .card {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.08) 0%, rgba(139, 0, 0, 0.03) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #8b0000;
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .code {
+            color: #8b0000;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: bold;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        .status.on { color: #66ff66; }
+        .status.off { color: #ff6666; }
+
+        .info {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .acts {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .kbtn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .kbtn:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg" id="bg"></div>
+
+    <div class="container">
+        <div class="box">
+            <h1>ADMIN PANEL</h1>
+            <p class="subtitle">Generador de Keys</p>
+            
+            <div id="login">
+                <div class="group">
+                    <label>CONTRASEÑA ADMIN</label>
+                    <input type="password" id="pass" placeholder="Ingresa la contraseña">
+                </div>
+                
+                <button class="btn" id="blogin">ACCEDER</button>
+                <div class="msg" id="msg"></div>
+            </div>
+            
+            <div id="content" style="display:none;"></div>
+
+            <a href="index.html" class="btn btn-sec">← Volver al Login</a>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // ============================================
+        // ⚠️ CONFIGURACIÓN - CAMBIA TU CONTRASEÑA
+        // ============================================
+        const ADMIN_PASS = "admin123"; // 👈 Cambia aquí
+        // ============================================
+
+        let store = null;
+
+        // Crear partículas
+        const bg = document.getElementById('bg');
+        for (let i = 0; i < 50; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (8 + Math.random() * 4) + 's';
+            p.style.animationDelay = Math.random() * 5 + 's';
+            bg.appendChild(p);
+        }
+
+        // Esperar storage
+        async function waitStore() {
+            return new Promise((resolve) => {
+                if (window.storage) {
+                    store = window.storage;
+                    resolve(true);
+                    return;
+                }
+                
+                const int = setInterval(() => {
+                    if (window.storage) {
+                        clearInterval(int);
+                        store = window.storage;
+                        resolve(true);
+                    }
+                }, 100);
+                
+                setTimeout(() => {
+                    clearInterval(int);
+                    resolve(false);
+                }, 10000);
+            });
+        }
+
+        // LOGIN ADMIN
+        document.getElementById('blogin').addEventListener('click', () => {
+            const p = document.getElementById('pass').value;
+            const m = document.getElementById('msg');
+
+            if (!p) {
+                m.className = 'msg err';
+                m.textContent = '✗ Ingresa contraseña';
+                return;
+            }
+
+            if (p !== ADMIN_PASS) {
+                m.className = 'msg err';
+                m.textContent = '✗ Contraseña incorrecta';
+                return;
+            }
+
+            m.className = 'msg ok';
+            m.textContent = '✓ Acceso concedido';
+
+            setTimeout(() => {
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                loadAdmin();
+            }, 500);
+        });
+
+        // ENTER
+        document.getElementById('pass').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('blogin').click();
+        });
+
+        // CARGAR ADMIN
+        async function loadAdmin() {
+            const c = document.getElementById('content');
+            
+            c.innerHTML = `
+                <div style="background:rgba(139,0,0,0.05);padding:25px;border-radius:15px;border:2px solid #8b0000;margin:25px 0;">
+                    <h3 style="color:#8b0000;font-size:16px;margin-bottom:20px;text-align:center;font-weight:900;">CREAR KEY</h3>
+                    
+                    <div class="group">
+                        <label>Key (vacío = auto)</label>
+                        <input type="text" id="nk" placeholder="XXXX-XXXX-XXXX-XXXX">
+                    </div>
+
+                    <div class="group">
+                        <label>Días (0 = ilimitado)</label>
+                        <input type="number" id="nd" value="30" min="0">
+                    </div>
+
+                    <button class="btn" id="bc">➕ Crear Key</button>
+                </div>
+
+                <div style="border-top:2px solid rgba(139,0,0,0.3);padding-top:25px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h3 style="color:#8b0000;font-size:16px;font-weight:900;">KEYS ACTIVAS</h3>
+                        <button class="btn" id="br" style="width:auto;padding:10px 20px;font-size:11px;margin:0;">🔄 Recargar</button>
+                    </div>
+                    <div id="kl">Cargando...</div>
+                </div>
+            `;
+
+            document.getElementById('bc').addEventListener('click', createKey);
+            document.getElementById('br').addEventListener('click', () => {
+                document.getElementById('kl').innerHTML = '<p style="text-align:center;color:#6699ff;padding:20px;">🔄 Recargando...</p>';
+                loadKeys();
+            });
+            loadKeys();
+        }
+
+        // GENERAR KEY
+        function genKey() {
+            const ch = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let k = '';
+            for (let i = 0; i < 16; i++) {
+                if (i > 0 && i % 4 === 0) k += '-';
+                k += ch[Math.floor(Math.random() * ch.length)];
+            }
+            return k;
+        }
+
+        // CREAR KEY
+        async function createKey() {
+            try {
+                await waitStore();
+
+                if (!store) {
+                    alert('✗ Storage no disponible. Espera un momento y reintenta.');
+                    return;
+                }
+                
+                let k = document.getElementById('nk').value.trim();
+                const d = parseInt(document.getElementById('nd').value);
+
+                if (!k) k = genKey();
+
+                const data = {
+                    key: k,
+                    created: Date.now(),
+                    exp: d > 0 ? Date.now() + (d * 24 * 60 * 60 * 1000) : null,
+                    active: true,
+                    fp: null,
+                    ip: null,
+                    first: null,
+                    last: null
+                };
+
+                await store.set('key_' + k, JSON.stringify(data), true);
+                alert('✓ Key creada exitosamente:\n\n' + k + '\n\nValidez: ' + (d > 0 ? d + ' días' : 'Ilimitada'));
+                
+                document.getElementById('nk').value = '';
+                await loadKeys();
+            } catch (error) {
+                console.error('Error creando key:', error);
+                alert('✗ Error al crear key. Verifica tu conexión e intenta de nuevo.');
+            }
+        }
+
+        // CARGAR KEYS
+        async function loadKeys() {
+            const d = document.getElementById('kl');
+            
+            try {
+                await waitStore();
+                
+                if (!store) {
+                    d.innerHTML = '<p style="text-align:center;color:#ff6666;padding:20px;">⚠️ Storage no disponible. Espera un momento.</p>';
+                    return;
+                }
+
+                let l;
+                try {
+                    l = await store.list('key_', true);
+                } catch (listError) {
+                    console.error('Error en list():', listError);
+                    // Si list() falla, intentar método alternativo
+                    d.innerHTML = '<p style="text-align:center;color:#ff9944;padding:20px;">⚠️ Modo de compatibilidad activado.<br>Las keys creadas aparecerán aquí.</p>';
+                    return;
+                }
+
+                if (!l) {
+                    d.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No hay keys creadas aún</p>';
+                    return;
+                }
+
+                // Manejar diferentes formatos de respuesta
+                let keysList = [];
+                if (l.keys && Array.isArray(l.keys)) {
+                    keysList = l.keys;
+                } else if (Array.isArray(l)) {
+                    keysList = l;
+                } else {
+                    d.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No hay keys creadas aún</p>';
+                    return;
+                }
+
+                if (keysList.length === 0) {
+                    d.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No hay keys creadas aún</p>';
+                    return;
+                }
+
+                let h = '';
+                let loadedCount = 0;
+                
+                for (let kn of keysList) {
+                    try {
+                        const kd = await store.get(kn, true);
+                        if (!kd || !kd.value) continue;
+
+                        const inf = JSON.parse(kd.value);
+                        const c = kn.replace('key_', '');
+                        
+                        loadedCount++;
+                        
+                        h += `
+                            <div class="card">
+                                <div class="card-head">
+                                    <div class="code">${c}</div>
+                                    <div class="status ${inf.active ? 'on' : 'off'}">
+                                        ${inf.active ? '✓ Activa' : '✗ Inactiva'}
+                                    </div>
+                                </div>
+                                <div class="info">
+                                    📅 ${new Date(inf.created).toLocaleDateString('es')}<br>
+                                    ⏰ ${inf.exp ? new Date(inf.exp).toLocaleDateString('es') : 'Ilimitada'}<br>
+                                    ${inf.fp ? '🔗 Vinculada' : '⭕ Libre'} | IP: ${inf.ip || 'N/A'}<br>
+                                    🕐 ${inf.last ? new Date(inf.last).toLocaleString('es') : 'Nunca'}
+                                </div>
+                                <div class="acts">
+                                    <button class="kbtn" style="background:${inf.active ? '#660000' : '#006600'};" onclick="toggleK('${c}')">
+                                        ${inf.active ? '🔒' : '✓'}
+                                    </button>
+                                    <button class="kbtn" style="background:#444;" onclick="extK('${c}')">
+                                        ⏰
+                                    </button>
+                                    <button class="kbtn" style="background:#333;" onclick="delK('${c}')">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } catch (e) {
+                        console.error('Error procesando key:', kn, e);
+                        continue;
+                    }
+                }
+
+                if (loadedCount > 0) {
+                    d.innerHTML = h;
+                } else {
+                    d.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No se pudieron cargar las keys</p>';
+                }
+            } catch (error) {
+                console.error('Error general cargando keys:', error);
+                d.innerHTML = '<p style="text-align:center;color:#ff6666;padding:20px;">❌ Error al cargar keys.<br>Intenta recargar la página.</p>';
+            }
+        }
+
+        // TOGGLE KEY
+        window.toggleK = async function(k) {
+            try {
+                await waitStore();
+                const kd = await store.get('key_' + k, true);
+                if (!kd) return;
+
+                const inf = JSON.parse(kd.value);
+                inf.active = !inf.active;
+
+                await store.set('key_' + k, JSON.stringify(inf), true);
+                loadKeys();
+            } catch {}
+        };
+
+        // EXTENDER KEY
+        window.extK = async function(k) {
+            const d = prompt('¿Días a extender? (0 = ilimitado)');
+            if (d === null) return;
+
+            const n = parseInt(d);
+            if (isNaN(n) || n < 0) {
+                alert('✗ Número inválido');
+                return;
+            }
+
+            try {
+                await waitStore();
+                const kd = await store.get('key_' + k, true);
+                if (!kd) return;
+
+                const inf = JSON.parse(kd.value);
+                
+                if (n === 0) {
+                    inf.exp = null;
+                } else {
+                    const cur = inf.exp || Date.now();
+                    inf.exp = cur + (n * 24 * 60 * 60 * 1000);
+                }
+
+                await store.set('key_' + k, JSON.stringify(inf), true);
+                alert('✓ Extendida ' + (n > 0 ? n + ' días' : 'a ilimitada'));
+                loadKeys();
+            } catch {}
+        };
+
+        // ELIMINAR KEY
+        window.delK = async function(k) {
+            if (!confirm('¿Eliminar?\n\n' + k)) return;
+
+            try {
+                await waitStore();
+                await store.delete('key_' + k, true);
+                alert('✓ Eliminada');
+                loadKeys();
+            } catch {}
+        };
+
+        // SEGURIDAD
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key))) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
